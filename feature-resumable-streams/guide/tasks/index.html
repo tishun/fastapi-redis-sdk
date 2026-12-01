@@ -2297,7 +2297,7 @@ the task exceptions, and itself a <code>StreamError</code>.</p>
 <hr />
 <h2 id="redis-keys">Redis keys<a class="headerlink" href="#redis-keys" title="Permanent link">&para;</a></h2>
 <p>Every key uses the SDK's <code>prefix</code> setting (<code>REDIS_PREFIX</code>, default
-<code>redis:fastapi</code>):</p>
+<code>rf</code>):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>&lt;prefix&gt;:a2a:{&lt;contextId&gt;}:task:&lt;taskId&gt;          Stream   the task&#39;s events, and hidden pings
 <a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>&lt;prefix&gt;:a2a:{&lt;contextId&gt;}:task:&lt;taskId&gt;:status   Hash     state, status (JSON), owner, alive
 <a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>&lt;prefix&gt;:a2a:{&lt;contextId&gt;}:msg:&lt;messageId&gt;        String   the task and send that took this messageId

@@ -2227,10 +2227,53 @@ next write.  The pool then closes it, and the command fails.</p>
 not supported.</p>
 </div>
 <h2 id="key-prefix">Key Prefix<a class="headerlink" href="#key-prefix" title="Permanent link">&para;</a></h2>
-<p>All pattern data is prefixed with <code>redis:fastapi</code> by default, producing keys like <code>redis:fastapi:cache:...</code>.
+<p>All pattern data is prefixed with <code>rf</code> by default, producing keys like <code>rf:c:...</code>.
+A short segment after the prefix names the kind of key:</p>
+<table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>Kind of key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>c</code></td>
+<td>Cache entry</td>
+</tr>
+<tr>
+<td><code>r</code></td>
+<td>Rate-limit counter</td>
+</tr>
+<tr>
+<td><code>s</code></td>
+<td>Session</td>
+</tr>
+<tr>
+<td><code>si</code></td>
+<td>Built-in session index</td>
+</tr>
+<tr>
+<td><code>sa</code></td>
+<td>Custom session index</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td>Stream key built by <code>streams.key()</code></td>
+</tr>
+<tr>
+<td><code>a2a</code></td>
+<td>Agent task</td>
+</tr>
+</tbody>
+</table>
+<p><code>si</code> and <code>sa</code> name search indexes, not keys: <code>rf:si</code>, and <code>rf:sa:</code> followed by
+a hash of the <code>searchable</code> declaration. See
+<a href="../sessions/#searching-sessions">Searching sessions</a>.</p>
+<p>Every key carries the prefix and the segment, so both are short by design.
 Putting a build identifier here gives every deploy a cold cache — see <a href="../caching/#upgrading-across-a-stored-shape-change">Upgrading across a stored-shape change</a>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">REDIS_PREFIX</span><span class="o">=</span>myapp:redis
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="c1"># keys become: myapp:redis:cache:...</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="c1"># keys become: myapp:redis:c:...</span>
 </code></pre></div>
 <p>Individual DI factories can override their prefix:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/items&quot;</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">cache</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;custom:prefix&quot;</span><span class="p">))])</span>
@@ -2419,7 +2462,7 @@ Putting a build identifier here gives every deploy a cold cache — see <a href=
 <tr>
 <td><code>REDIS_PREFIX</code></td>
 <td><code>str</code></td>
-<td><code>redis:fastapi</code></td>
+<td><code>rf</code></td>
 <td>-</td>
 <td>Integration-wide key prefix</td>
 </tr>
@@ -2559,7 +2602,7 @@ for details on managing secrets and bulk-importing <code>.env</code> files.</p>
 <a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>
 <a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a><span class="c1"># Build pattern prefix</span>
 <a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a><span class="n">cache_prefix</span> <span class="o">=</span> <span class="n">settings</span><span class="o">.</span><span class="n">pattern_prefix</span><span class="p">(</span><span class="s2">&quot;cache&quot;</span><span class="p">)</span>
-<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a><span class="c1"># → &quot;redis:fastapi:cache&quot;</span>
+<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a><span class="c1"># → &quot;rf:c&quot;</span>
 </code></pre></div>
 <h2 id="opentelemetry">OpenTelemetry<a class="headerlink" href="#opentelemetry" title="Permanent link">&para;</a></h2>
 <p>fastapi-redis-sdk can emit spans and metrics for every cache operation via

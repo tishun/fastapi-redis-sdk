@@ -1905,11 +1905,10 @@ library logs the reason once per route:</p>
 flood your logs.</p>
 <h3 id="binary-belongs-somewhere-else">Binary belongs somewhere else<a class="headerlink" href="#binary-belongs-somewhere-else" title="Permanent link">&para;</a></h3>
 <p><code>cache()</code> refuses binary <strong>by choice, not by necessity</strong>. An entry is a JSON
-envelope with a text <code>body</code>, and base64 could carry arbitrary bytes through it
-— an earlier version of this library did exactly that. So no claim below rests
-on the format being unable to hold the bytes. The reasons are about HTTP
-semantics and about where binary belongs, and they hold whatever your storage
-costs:</p>
+envelope with a text <code>body</code>, and base64 could carry arbitrary bytes through it.
+So no claim below rests on the format being unable to hold the bytes. The
+reasons are about HTTP semantics and about where binary belongs, and they hold
+whatever your storage costs:</p>
 <ul>
 <li><strong>A CDN serves those bytes closer to the user, and serves them correctly.</strong>
   It answers from a node near the caller and implements <code>Range</code> and
@@ -2047,11 +2046,19 @@ header, a fresh signature.</p>
 <div class="admonition note">
 <p class="admonition-title">Extension responses are not marked</p>
 <p>A response the middleware cannot buffer — <code>http.response.pathsend</code>,
-<code>zerocopysend</code>, <code>trailers</code>, <code>debug</code> — is forwarded whole and never stored,
-but it carries <strong>no</strong> <code>X-Redis-Cache</code> header at all rather than <code>BYPASS</code>,
-since nothing about it was cached and it must not claim a <code>MISS</code>. It is
-the one served-but-not-stored case you cannot spot from the response
-alone.</p>
+<code>zerocopysend</code>, <code>trailers</code> — is forwarded whole and never stored, but it
+carries <strong>no</strong> <code>X-Redis-Cache</code> header at all rather than <code>BYPASS</code>, since
+nothing about it was cached and it must not claim a <code>MISS</code>. It is the one
+served-but-not-stored case you cannot spot from the response alone.</p>
+<p>Two kinds of message are forwarded as they arrive and do not stop a
+response being cached:</p>
+<ul>
+<li><code>http.response.debug</code>, which carries test metadata, not content.
+  Starlette's <code>TemplateResponse</code> sends it before the start whenever the
+  server supports it, as <code>TestClient</code> does.</li>
+<li>Any message sent before <code>http.response.start</code>, since there is no start
+  yet to flush.</li>
+</ul>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">A per-caller header leaks like a per-caller body</p>
@@ -2175,8 +2182,8 @@ not sign anyone in.</p>
     participant R as Redis
 
     C-&gt;&gt;M: request with session cookie
-    M-&gt;&gt;R: load record, restart idle clock
-    R--&gt;&gt;M: payload
+    M-&gt;&gt;R: load session hash, restart idle clock
+    R--&gt;&gt;M: fields
     M-&gt;&gt;M: take principal snapshot
     M-&gt;&gt;E: call endpoint
 
@@ -2192,9 +2199,9 @@ not sign anyone in.</p>
     else Principal changed, status 400 or more
         Note over M,R: nothing is saved
     else Data changed only
-        M-&gt;&gt;R: save record
+        M-&gt;&gt;R: save changed fields
     else Session emptied
-        M-&gt;&gt;R: delete key and index entry
+        M-&gt;&gt;R: delete key
     end
     M--&gt;&gt;C: headers with Set-Cookie, then body
     Note over C,E: Background tasks run here, after the save</code></pre>

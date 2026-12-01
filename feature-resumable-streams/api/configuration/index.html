@@ -1556,7 +1556,7 @@
 <tr>
 <td><code>prefix</code></td>
 <td><code>str</code></td>
-<td><code>"redis:fastapi"</code></td>
+<td><code>"rf"</code></td>
 <td>-</td>
 <td>Key prefix</td>
 </tr>
@@ -1693,7 +1693,7 @@ the address.</p>
 <h4 id="pattern_prefixpattern-str-str"><code>pattern_prefix(pattern: str) -&gt; str</code><a class="headerlink" href="#pattern_prefixpattern-str-str" title="Permanent link">&para;</a></h4>
 <p>Returns the full prefix for a given pattern name.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">settings</span> <span class="o">=</span> <span class="n">get_settings</span><span class="p">()</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">settings</span><span class="o">.</span><span class="n">pattern_prefix</span><span class="p">(</span><span class="s2">&quot;cache&quot;</span><span class="p">)</span>       <span class="c1"># &quot;redis:fastapi:cache&quot;</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">settings</span><span class="o">.</span><span class="n">pattern_prefix</span><span class="p">(</span><span class="s2">&quot;cache&quot;</span><span class="p">)</span>       <span class="c1"># &quot;rf:c&quot;</span>
 </code></pre></div>
 <h2 id="get_settings"><code>get_settings()</code><a class="headerlink" href="#get_settings" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">redis_fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_settings</span>

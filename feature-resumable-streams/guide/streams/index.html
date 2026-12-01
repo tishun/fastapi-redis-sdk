@@ -1544,7 +1544,7 @@ entries, and each user reads their own stream:</p>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="n">deadline</span><span class="o">=</span><span class="n">session_expiry</span><span class="p">(</span><span class="n">request</span><span class="p">),</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>XADD redis:fastapi:notify:42 * event mention data &#39;{&quot;from&quot;:&quot;ana&quot;}&#39;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>XADD rf:x:notify:42 * event mention data &#39;{&quot;from&quot;:&quot;ana&quot;}&#39;
 </code></pre></div>
 <p><code>require_self</code> is your own access check; the SDK has none (see
 <a href="#access">Access</a>). An <code>EventSource</code> on the route is all a client needs: it
@@ -1961,8 +1961,9 @@ under the name in the <code>event</code> field (see
 <h3 id="keys">Keys<a class="headerlink" href="#keys" title="Permanent link">&para;</a></h3>
 <p><code>sse()</code> and <code>read()</code> take any key. <code>key()</code> is an optional helper
 that builds one under the SDK's prefix (<code>REDIS_PREFIX</code>, default
-<code>redis:fastapi</code>):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">streams</span><span class="o">.</span><span class="n">key</span><span class="p">(</span><span class="s2">&quot;notify&quot;</span><span class="p">,</span> <span class="s2">&quot;42&quot;</span><span class="p">)</span>   <span class="c1"># &quot;redis:fastapi:notify:42&quot;</span>
+<code>rf</code>) and the segment <code>x</code>, which keeps your streams apart from the SDK's
+other keys:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">streams</span><span class="o">.</span><span class="n">key</span><span class="p">(</span><span class="s2">&quot;notify&quot;</span><span class="p">,</span> <span class="s2">&quot;42&quot;</span><span class="p">)</span>   <span class="c1"># &quot;rf:x:notify:42&quot;</span>
 </code></pre></div>
 <p>Each part may use 1 to 200 of <code>A-Z a-z 0-9 _ . -</code>. Any other part raises
 <code>StreamInvalidName</code>, answered with <code>422</code>, so a key built from a path
